@@ -19,8 +19,9 @@ export default function BoletaAdmin({ puedeImprimir = false }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
+  // El estado se actualiza en los callbacks, cuando responde la API.
+  // cargando ya parte en true.
   useEffect(() => {
-    setCargando(true);
     obtenerBoletaAdmin(id)
       .then((data) => {
         setOrden(data);

@@ -62,22 +62,34 @@ export function OrdersAdmin({ puedeModificar = false, puedeExportar = false }) {
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
 
+  function aplicarOrdenes(data) {
+    setOrdenes(data);
+    setError("");
+  }
+
+  function mostrarErrorCarga(err) {
+    setError(mensajeError(err, "No se pudieron cargar las órdenes."));
+  }
+
+  // Botón "Actualizar" y recarga después de cambiar un estado.
   async function cargarOrdenes(mostrarAviso = false) {
     try {
       setCargando(true);
-      const data = await listarBoletasAdmin();
-      setOrdenes(data);
-      setError("");
+      aplicarOrdenes(await listarBoletasAdmin());
       if (mostrarAviso) setMensaje("Listado actualizado.");
     } catch (err) {
-      setError(mensajeError(err, "No se pudieron cargar las órdenes."));
+      mostrarErrorCarga(err);
     } finally {
       setCargando(false);
     }
   }
 
+  // Carga inicial: el estado cambia en los callbacks, cuando responde la API.
   useEffect(() => {
-    cargarOrdenes(false);
+    listarBoletasAdmin()
+      .then(aplicarOrdenes)
+      .catch(mostrarErrorCarga)
+      .finally(() => setCargando(false));
   }, []);
 
   async function cambiarEstado(id, nuevoEstado) {
