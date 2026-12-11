@@ -149,24 +149,38 @@ export const ProductsAdmin = ({
   const mostrarFormulario =
     puedeModificar && (modoEdicion || creando || modo === "nuevo");
 
+  // Pide productos y categorías a la API (no cambia el estado).
+  function leerDatos() {
+    return Promise.all([listarProductosAdmin(), listarCategorias()]);
+  }
+
+  function aplicarDatos([prods, cats]) {
+    setProductos(prods);
+    setCategoriasLista(cats);
+  }
+
+  function mostrarErrorCarga(err) {
+    setError(mensajeError(err, "No se pudieron cargar los productos."));
+  }
+
+  // Recarga después de guardar o eliminar.
   async function cargarDatos() {
     try {
       setCargando(true);
-      const [prods, cats] = await Promise.all([
-        listarProductosAdmin(),
-        listarCategorias(),
-      ]);
-      setProductos(prods);
-      setCategoriasLista(cats);
+      aplicarDatos(await leerDatos());
     } catch (err) {
-      setError(mensajeError(err, "No se pudieron cargar los productos."));
+      mostrarErrorCarga(err);
     } finally {
       setCargando(false);
     }
   }
 
+  // Carga inicial: el estado cambia en los callbacks, cuando responde la API.
   useEffect(() => {
-    cargarDatos();
+    leerDatos()
+      .then(aplicarDatos)
+      .catch(mostrarErrorCarga)
+      .finally(() => setCargando(false));
   }, []);
 
   const categoriasFiltro = [

@@ -16,22 +16,41 @@ export default function AdminHome({ esAdministrador = false }) {
   const [productos, setProductos] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
 
+  // Pide los datos a la API; solo devuelve, no cambia el estado.
+  async function leerResumen() {
+    const listaProd = await listarProductosAdmin();
+    const listaUsr = esAdministrador ? await listarUsuarios() : [];
+    return { listaProd, listaUsr };
+  }
+
+  // Guarda en el estado lo que respondió la API.
+  function aplicarResumen({ listaProd, listaUsr }) {
+    setProductos(listaProd);
+    setUsuarios(listaUsr);
+  }
+
+  // Botón "Actualizar".
   async function actualizarResumen() {
     try {
-      const listaProd = await listarProductosAdmin();
-      setProductos(listaProd);
-
-      if (esAdministrador) {
-        const listaUsr = await listarUsuarios();
-        setUsuarios(listaUsr);
-      }
+      aplicarResumen(await leerResumen());
     } catch {
-      // Mantiene indicadores en 0 si falla la conexión inicial
+      // Mantiene los indicadores si falla la conexión.
     }
   }
 
+  // Carga inicial: el estado se actualiza en el .then, cuando llega la respuesta.
   useEffect(() => {
-    actualizarResumen();
+    let activo = true;
+    leerResumen()
+      .then((datos) => {
+        if (activo) aplicarResumen(datos);
+      })
+      .catch(() => {
+        // Mantiene indicadores en 0 si falla la conexión inicial.
+      });
+    return () => {
+      activo = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [esAdministrador]);
 

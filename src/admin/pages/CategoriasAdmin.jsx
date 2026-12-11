@@ -19,27 +19,38 @@ export default function CategoriasAdmin() {
   const [nombreEditado, setNombreEditado] = useState("");
   const [mensaje, setMensaje] = useState({ tipo: "", texto: "" });
 
+  // Pide categorías y productos a la API (no cambia el estado).
+  function leerDatos() {
+    return Promise.all([listarCategorias(), listarProductosAdmin()]);
+  }
+
+  function aplicarDatos([listaCat, listaProd]) {
+    setCategorias(listaCat);
+    setProductos(listaProd);
+  }
+
+  function mostrarErrorCarga(error) {
+    setMensaje({
+      tipo: "danger",
+      texto: mensajeError(error, "No se pudieron cargar las categorías."),
+    });
+  }
+
+  // Recarga después de crear, editar o eliminar.
   async function cargarDatos() {
     try {
-      setCargando(true);
-      const [listaCat, listaProd] = await Promise.all([
-        listarCategorias(),
-        listarProductosAdmin(),
-      ]);
-      setCategorias(listaCat);
-      setProductos(listaProd);
+      aplicarDatos(await leerDatos());
     } catch (error) {
-      setMensaje({
-        tipo: "danger",
-        texto: mensajeError(error, "No se pudieron cargar las categorías."),
-      });
-    } finally {
-      setCargando(false);
+      mostrarErrorCarga(error);
     }
   }
 
+  // Carga inicial: el estado cambia en los callbacks, cuando responde la API.
   useEffect(() => {
-    cargarDatos();
+    leerDatos()
+      .then(aplicarDatos)
+      .catch(mostrarErrorCarga)
+      .finally(() => setCargando(false));
   }, []);
 
   function contarProductos(nombreCategoria) {
