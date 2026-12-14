@@ -122,6 +122,48 @@ describe("ProductsAdmin", () => {
     expect(within(fila).getByText("Agotado")).toBeTruthy();
   });
 
+  it("crea un producto gratuito con solo los campos obligatorios", async () => {
+    spyOn(api, "post").and.resolveTo({ data: productoBackend });
+    render(<ProductsAdmin puedeModificar={true} modo="nuevo" />);
+    await screen.findByRole("option", { name: "Tortas Cuadradas" });
+    escribir("Código", "GR0");
+    escribir("Nombre", "Muestra");
+    escribir("Precio", "0");
+    escribir("Stock", "2");
+    escribir("Categoría", "3");
+    fireEvent.click(screen.getByRole("button", { name: "Guardar Producto" }));
+    expect(api.post).toHaveBeenCalledWith("/productos", jasmine.objectContaining({
+      codigo: "GR0", precio: 0, descripcion: "", imagenUrl: "", stockCritico: null,
+    }));
+    await screen.findByText(/Producto (creado|guardado|registrado) correctamente/i);
+  });
+
+  it("conserva el umbral omitido al editar y permite cambiarlo expresamente a cero", async () => {
+    productosEnBackend[0].stockCritico = null;
+    dibujarAdministrador();
+    await editarProducto();
+    expect(screen.getByLabelText("Stock crítico").value).toBe("");
+    escribir("Stock crítico", "0");
+    actualizarProducto();
+    await screen.findByText("Producto actualizado correctamente.");
+    expect(api.put.calls.mostRecent().args[1].stockCritico).toBe(0);
+  });
+
+  it("bloquea los límites inválidos antes de actualizar", async () => {
+    dibujarAdministrador();
+    await editarProducto();
+    for (const [campo, valor, original] of [
+      ["Código", "AB", "TC001"], ["Precio", "", "0"], ["Precio", "-1", "0"],
+      ["Nombre", "N".repeat(101), "Muestra"], ["Descripción", "D".repeat(501), ""],
+    ]) {
+      escribir(campo, valor);
+      actualizarProducto();
+      expect(screen.getByRole("alert")).toBeTruthy();
+      expect(api.put).not.toHaveBeenCalled();
+      escribir(campo, original);
+    }
+  });
+
   it("rechaza un stock negativo sin llamar a la API", async () => {
     dibujarAdministrador();
     await editarProducto();

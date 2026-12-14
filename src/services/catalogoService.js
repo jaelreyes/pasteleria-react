@@ -3,11 +3,12 @@ import { listarCategorias } from "./categoriaService";
 
 export function adaptarProducto(producto) {
   const id = Number(producto.id);
-  const precio = Number(producto.precio);
+  const precio = typeof producto.precio === "string" && producto.precio.trim() !== ""
+    ? Number(producto.precio) : producto.precio;
   const stock = Number(producto.stock);
   const descuento = Number(producto.descuento ?? 0);
   if (!Number.isSafeInteger(id) || id < 1 || !producto.codigo || !producto.nombre ||
-      !Number.isFinite(precio) || precio <= 0 || !Number.isSafeInteger(stock) || stock < 0 ||
+      !Number.isFinite(precio) || precio < 0 || !Number.isSafeInteger(stock) || stock < 0 ||
       !Number.isFinite(descuento) || descuento < 0 || descuento > 100) {
     throw new Error("El catálogo contiene un producto con formato inválido.");
   }

@@ -26,7 +26,7 @@ const formularioInicial = {
   imagen: "",
   precio: "",
   stock: "",
-  stockCritico: 5,
+  stockCritico: "",
   categoriaId: "",
   descuento: 0,
 };
@@ -53,6 +53,7 @@ const campos = [
     name: "codigo",
     etiqueta: "Código",
     placeholder: "TC001",
+    minLength: 3,
     maxLength: 20,
     required: true,
     md: 4,
@@ -68,7 +69,7 @@ const campos = [
     name: "precio",
     etiqueta: "Precio",
     type: "number",
-    min: 1,
+    min: 0,
     step: "any",
     required: true,
     md: 3,
@@ -88,7 +89,6 @@ const campos = [
     type: "number",
     min: 0,
     step: 1,
-    required: true,
     md: 3,
   },
   {
@@ -105,7 +105,6 @@ const campos = [
     etiqueta: "Imagen",
     placeholder: "/images/productos/TC001.jpg",
     maxLength: 500,
-    required: true,
     md: 12,
   },
   {
@@ -113,8 +112,7 @@ const campos = [
     etiqueta: "Descripción",
     as: "textarea",
     rows: 4,
-    maxLength: 1000,
-    required: true,
+    maxLength: 500,
     md: 12,
   },
 ];
@@ -240,7 +238,7 @@ export const ProductsAdmin = ({
       imagen: producto.imagen || "",
       precio: producto.precio ?? "",
       stock: producto.stock ?? "",
-      stockCritico: obtenerLimiteCritico(producto),
+      stockCritico: producto.stockCritico ?? "",
       categoriaId: catEncontrada ? String(catEncontrada.id) : "",
       descuento: producto.descuento ?? 0,
     });
@@ -285,33 +283,35 @@ export const ProductsAdmin = ({
     if (
       !codigo ||
       !nombre ||
-      !descripcion ||
-      !imagen ||
       !form.categoriaId ||
       String(form.precio).trim() === "" ||
-      String(form.stock).trim() === "" ||
-      String(form.stockCritico).trim() === ""
+      String(form.stock).trim() === ""
     ) {
       setError(
-        "Completa código, nombre, precio, stock, stock crítico, categoría, imagen y descripción."
+        "Completa código, nombre, precio, stock y categoría."
       );
       return;
     }
 
-    if (!/^[A-Z0-9_-]{1,20}$/.test(codigo)) {
+    if (!/^[A-Z0-9_-]{3,20}$/.test(codigo)) {
       setError(
-        "El código debe tener hasta 20 letras, números, guiones o guiones bajos."
+        "El código debe tener entre 3 y 20 letras, números, guiones o guiones bajos."
       );
+      return;
+    }
+
+    if (nombre.length > 100 || descripcion.length > 500) {
+      setError("El nombre admite hasta 100 caracteres y la descripción hasta 500.");
       return;
     }
 
     const precio = Number(form.precio);
     const stock = Number(form.stock);
-    const stockCritico = Number(form.stockCritico);
+    const stockCritico = form.stockCritico === "" ? null : Number(form.stockCritico);
     const descuento = Number(form.descuento || 0);
 
-    if (!Number.isFinite(precio) || precio <= 0) {
-      setError("El precio debe ser un número mayor que cero.");
+    if (!Number.isFinite(precio) || precio < 0) {
+      setError("El precio debe ser un número mayor o igual a cero.");
       return;
     }
 
@@ -320,7 +320,7 @@ export const ProductsAdmin = ({
       return;
     }
 
-    if (!Number.isInteger(stockCritico) || stockCritico < 0) {
+    if (stockCritico !== null && (!Number.isInteger(stockCritico) || stockCritico < 0)) {
       setError(
         "El stock crítico debe ser un número entero mayor o igual a cero."
       );
@@ -341,7 +341,7 @@ export const ProductsAdmin = ({
       urlValida = false;
     }
 
-    if (!rutaLocal && !urlValida) {
+    if (imagen && !rutaLocal && !urlValida) {
       setError(
         "La imagen debe ser una ruta como /images/productos/TC001.jpg o una URL http/https."
       );
@@ -521,13 +521,12 @@ export const ProductsAdmin = ({
                       />
                       {name === "imagen" && (
                         <Form.Text>
-                          Usa una imagen existente en public o una URL.
+                          Opcional. Usa una imagen existente en public o una URL.
                         </Form.Text>
                       )}
                       {name === "stockCritico" && (
                         <Form.Text>
-                          Se marca como crítico cuando el stock es menor o igual
-                          a este número.
+                          Opcional. Si lo dejas vacío, el panel usa el umbral de 5 unidades.
                         </Form.Text>
                       )}
                     </Form.Group>
@@ -711,7 +710,7 @@ export const ProductsAdmin = ({
                       >
                         <td>
                           <img
-                            src={producto.imagen}
+                            src={producto.imagen || "/images/logo.png"}
                             alt={producto.nombre}
                             className="admin-producto-miniatura"
                             loading="lazy"

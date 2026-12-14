@@ -7,6 +7,7 @@ import { EVENTO_CATALOGO, notificarCambioCatalogo } from '../services/eventosCat
 import { crearProductoAdmin, actualizarProductoAdmin, eliminarProductoAdmin } from '../services/productoAdminService'
 import { crearCategoria, actualizarCategoria, eliminarCategoria } from '../services/categoriaService'
 import { sincronizarCarrito } from '../utils/carrito'
+import { calcularTotales } from '../utils/precios'
 import { comprar } from '../services/boletaService'
 
 const producto = { id: 17, codigo: 'QA', nombre: 'Torta HTTP', descripcion: 'Chocolate QA',
@@ -71,6 +72,22 @@ describe('Catalogo HTTP y proteccion del carrito', () => {
       id: 17, precio: 1500, descuento: 10, stock: 5, categoriaId: 1,
       categoria: 'Tortas Cuadradas', imagen: producto.imagenUrl,
     }))
+  })
+
+  it('mantiene el producto gratuito al sincronizar y sumar un carrito mixto', async () => {
+    productos = [{ ...producto, precio: '0.00' }, { ...producto, id: 18, codigo: 'PAG', precio: 100, descuento: 0 }]
+    const catalogo = await obtenerCatalogo()
+    const carrito = sincronizarCarrito(catalogo.productos.map(p => ({ ...p, cantidad: 2 })), catalogo.productos)
+    expect(carrito.pendiente).toBeFalse()
+    expect(carrito.items[0].precio).toBe(0)
+    expect(calcularTotales(carrito.items)).toEqual({ subtotal: 200, total: 200, ahorro: 0 })
+  })
+
+  it('rechaza precios ausentes y negativos en el catálogo', async () => {
+    for (const precio of [undefined, null, '', '  ', -0.01]) {
+      productos = [{ ...producto, precio }]
+      await expectAsync(obtenerCatalogo()).toBeRejectedWithError(/formato inválido/)
+    }
   })
 
   it('muestra carga y conserva el almacenamiento mientras la lectura esta pendiente', async () => {
