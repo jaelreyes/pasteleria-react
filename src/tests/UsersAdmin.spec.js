@@ -84,6 +84,28 @@ describe('UsersAdmin (gestión de usuarios con la API)', () => {
     expect(screen.queryByText('ana@gmail.com', { selector: 'td' })).toBeNull()
   })
 
+  it('permite conservar el RUN vacío de la demo y valida el formato si se escribe', async () => {
+    dibujarUsuarios()
+    const fila = await filaDe('vendedor@duoc.cl')
+    fireEvent.click(within(fila).getByRole('button', { name: 'Editar datos' }))
+    const run = await screen.findByLabelText(/^RUN/)
+    expect(run.required).toBeFalse()
+    fireEvent.change(run, { target: { value: '123-4' } })
+    expect(screen.getByText(/sin puntos ni guion/)).toBeTruthy()
+    fireEvent.change(run, { target: { value: '' } })
+    expect(screen.queryByText(/sin puntos ni guion/)).toBeNull()
+  })
+
+  it('exige RUN, apellidos y dirección al editar una cuenta normal', async () => {
+    dibujarUsuarios()
+    const fila = await filaDe('ana@gmail.com')
+    fireEvent.click(within(fila).getByRole('button', { name: 'Editar datos' }))
+    expect((await screen.findByLabelText(/^RUN/)).required).toBeTrue()
+    expect(screen.getByLabelText(/^Apellidos/).required).toBeTrue()
+    expect(screen.getByLabelText(/^Dirección/).required).toBeTrue()
+    expect(screen.getByLabelText(/^Dirección/).autocomplete).toBe('street-address')
+  })
+
   it('no permite eliminar una cuenta demo', async () => {
     dibujarUsuarios()
 

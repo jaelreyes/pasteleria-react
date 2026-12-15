@@ -111,6 +111,19 @@ describe('Login', () => {
     ).toBe('ana@duoc.cl')
   })
 
+  it('revalida correo y contraseña mientras se escribe', () => {
+    dibujarLogin()
+    escribir(/^correo electrónico/i, 'ana@duocuc.cl')
+    escribir(/^contraseña/i, 'abc')
+    expect(screen.getByText(/Ingresa un correo/)).toBeTruthy()
+    expect(screen.getByText(/La contraseña debe/)).toBeTruthy()
+    escribir(/^correo electrónico/i, 'ana@profesor.duoc.cl')
+    escribir(/^contraseña/i, 'abcd')
+    expect(screen.queryByText(/Ingresa un correo/)).toBeNull()
+    expect(screen.queryByText(/La contraseña debe/)).toBeNull()
+    expect(api.post).not.toHaveBeenCalled()
+  })
+
   it('no llama al backend si el formulario es inválido', () => {
     dibujarLogin()
 

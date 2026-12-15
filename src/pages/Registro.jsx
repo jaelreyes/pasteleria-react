@@ -4,12 +4,10 @@ import { Form, Alert } from "react-bootstrap";
 import regionesComunas from "../data/regiones-comunas";
 import {
   normalizarRun,
-  validarRun,
   validarCorreo,
-  validarPassword,
-  validarTelefono,
   calcularEdad,
 } from "../utils/validaciones";
+import { erroresAlEditar, validarFormularioUsuario } from "../utils/formularioUsuario";
 import { registrar } from "../services/authService";
 import { mensajeError } from "../services/api";
 import "../styles/Auth.css";
@@ -50,11 +48,13 @@ function Registro() {
   function actualizarCampo(evento) {
     const { name, value } = evento.target;
 
-    setDatos((actuales) => ({
-      ...actuales,
+    const siguientes = {
+      ...datos,
       [name]: value,
       ...(name === "region" ? { comuna: "" } : {}),
-    }));
+    };
+    setDatos(siguientes);
+    setErrores(previos => erroresAlEditar(previos, siguientes, name));
   }
 
   // Vista previa de beneficios mientras se llena el formulario
@@ -74,7 +74,7 @@ function Registro() {
 
     const tortaGratisDuoc =
       validarCorreo(correo) &&
-      ["duoc.cl", "profesor.duoc.cl", "duocuc.cl"].includes(
+      ["duoc.cl", "profesor.duoc.cl"].includes(
         correo.split("@")[1]
       );
 
@@ -104,98 +104,6 @@ function Registro() {
 
   const beneficiosDetectados = obtenerBeneficios().beneficios;
 
-  // Revisa cada campo y devuelve un objeto con los errores.
-  function validarFormulario() {
-    const nuevosErrores = {};
-
-    // RUN con dígito verificador correcto.
-    if (!validarRun(datos.run)) {
-      nuevosErrores.run =
-        "Ingresa un RUN válido con su dígito verificador.";
-    }
-
-    // Nombre y apellidos obligatorios, con largo máximo.
-    const nombre = datos.nombre.trim();
-
-    if (nombre.length < 2 || nombre.length > 50) {
-      nuevosErrores.nombre =
-        "El nombre debe tener entre 2 y 50 caracteres.";
-    }
-
-    const apellidos = datos.apellidos.trim();
-
-    if (!apellidos || apellidos.length > 100) {
-      nuevosErrores.apellidos =
-        "Los apellidos son obligatorios, máximo 100 caracteres.";
-    }
-
-    // Correo con dominio permitido.
-    if (!validarCorreo(datos.correo)) {
-      nuevosErrores.correo =
-        "Usa un correo @duoc.cl, @profesor.duoc.cl, @duocuc.cl o @gmail.com.";
-    }
-
-    // Fecha opcional: si viene, no puede ser futura ni de más de 120 años.
-    if (datos.fechaNacimiento) {
-      const fecha = new Date(`${datos.fechaNacimiento}T00:00:00`);
-
-      if (
-        Number.isNaN(fecha.getTime()) ||
-        fecha > new Date() ||
-        calcularEdad(datos.fechaNacimiento) > 120
-      ) {
-        nuevosErrores.fechaNacimiento =
-          "Ingresa una fecha de nacimiento válida.";
-      }
-    }
-
-    if (!regionSeleccionada) {
-      nuevosErrores.region = "Selecciona una región.";
-    }
-
-    if (!comunas.includes(datos.comuna)) {
-      nuevosErrores.comuna =
-        "Selecciona una comuna de la región elegida.";
-    }
-
-    // Región, comuna y dirección obligatorias.
-    const direccion = datos.direccion.trim();
-
-    if (!direccion || direccion.length > 300) {
-      nuevosErrores.direccion =
-        "La dirección es obligatoria, máximo 300 caracteres.";
-    }
-
-    if (!validarTelefono(datos.telefono)) {
-      nuevosErrores.telefono =
-        "Ingresa un teléfono válido de 8 a 15 dígitos.";
-    }
-
-    // Contraseña de 4 a 10 caracteres y confirmación igual.
-    if (!validarPassword(datos.password)) {
-      nuevosErrores.password =
-        "La contraseña debe tener entre 4 y 10 caracteres.";
-    }
-
-    if (
-      !datos.confirmPassword ||
-      datos.confirmPassword !== datos.password
-    ) {
-      nuevosErrores.confirmPassword =
-        "Las contraseñas deben coincidir.";
-    }
-
-    const codigo = datos.codigoPromocional.trim().toUpperCase();
-
-    // El código promocional es opcional; el único válido es FELICES50.
-    if (codigo && codigo !== "FELICES50") {
-      nuevosErrores.codigoPromocional =
-        "El código vigente es FELICES50.";
-    }
-
-    return nuevosErrores;
-  }
-
   // Muestra los errores y pone el foco en el primer campo inválido.
   function mostrarErrores(nuevosErrores) {
     setErrores(nuevosErrores);
@@ -212,7 +120,7 @@ function Registro() {
   async function crearCuenta(evento) {
     evento.preventDefault();
 
-    const nuevosErrores = validarFormulario();
+    const nuevosErrores = validarFormularioUsuario(datos);
 
     if (Object.keys(nuevosErrores).length > 0) {
       mostrarErrores(nuevosErrores);
@@ -349,7 +257,8 @@ function Registro() {
 
                 {/* Datos personales */}
                 {mostrarCampo("run", "RUN *", {
-                  placeholder: "19.011.022-2",
+                  placeholder: "190110222",
+                  maxLength: 9,
                   required: true,
                 })}
 
@@ -371,7 +280,7 @@ function Registro() {
                   maxLength: 100,
                   required: true,
                   ayuda:
-                    "@duoc.cl, @profesor.duoc.cl, @duocuc.cl o @gmail.com.",
+                    "@duoc.cl, @profesor.duoc.cl o @gmail.com.",
                 })}
 
                 {mostrarCampo(

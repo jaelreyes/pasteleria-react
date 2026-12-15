@@ -3,7 +3,6 @@
 const dominiosPermitidos = [
   'duoc.cl',
   'profesor.duoc.cl',
-  'duocuc.cl',
   'gmail.com',
 ]
 
@@ -32,23 +31,14 @@ function calcularDV(cuerpo) {
 
 // RUN válido: largo correcto, solo números y dígito verificador correcto.
 export function validarRun(run) {
-  const limpio = normalizarRun(run)
-
-  if (limpio.length < 7 || limpio.length > 9) return false
-
-  const cuerpo = limpio.slice(0, -1)
-  const dv = limpio.slice(-1)
-
-  if (!/^\d+$/.test(cuerpo)) return false
-  if (!/^[0-9K]$/.test(dv)) return false
-
-  return dv === calcularDV(cuerpo)
+  if (typeof run !== 'string' || !/^[0-9]{6,8}[0-9Kk]$/.test(run)) return false
+  return run.slice(-1).toUpperCase() === calcularDV(run.slice(0, -1))
 }
 
 // Revisa el formato del correo y que su dominio esté permitido.
 export function validarCorreo(correo) {
   const limpio = correo.trim().toLowerCase()
-  const formato = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+  const formato = /^[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 
   if (limpio.length > 100 || !formato.test(limpio)) {
     return false
@@ -60,8 +50,7 @@ export function validarCorreo(correo) {
 
 // La contraseña debe tener entre 4 y 10 caracteres.
 export function validarPassword(password) {
-  const largo = password.trim().length
-  return largo >= 4 && largo <= 10
+  return password.trim() !== "" && password.length >= 4 && password.length <= 10
 }
 
 // Teléfono opcional: si viene, entre 8 y 15 dígitos.

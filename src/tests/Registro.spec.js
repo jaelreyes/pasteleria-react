@@ -42,7 +42,7 @@ function escribir(etiqueta, valor) {
 }
 
 function completarFormulario() {
-  escribir(/^RUN/, '19.011.022-2')
+  escribir(/^RUN/, '190110222')
   escribir(/^Nombre/, 'Ana')
   escribir(/^Apellidos/, 'Soto')
   escribir(/^Correo electrónico/, 'ana@gmail.com')
@@ -121,6 +121,16 @@ describe('Registro', () => {
     ).toBeNull()
   })
 
+  it('incluye las comunas del anexo y limpia la selección al cambiar la región', () => {
+    dibujarRegistro()
+    escribir(/^Región/, 'Antofagasta')
+    escribir(/^Comuna/, 'Tocopilla')
+    expect(screen.getByLabelText(/^Comuna/).value).toBe('Tocopilla')
+    escribir(/^Región/, 'Metropolitana de Santiago')
+    expect(screen.getByLabelText(/^Comuna/).value).toBe('')
+    expect(screen.getByRole('option', { name: 'Pirque' })).toBeTruthy()
+  })
+
   it('muestra errores y no guarda una cuenta con el formulario vacío', () => {
     dibujarRegistro()
     crearCuenta()
@@ -131,7 +141,7 @@ describe('Registro', () => {
 
     expect(
       screen.getByText(
-        'Ingresa un RUN válido con su dígito verificador.'
+        'Ingresa un RUN válido de 7 a 9 caracteres, sin puntos ni guion.'
       )
     ).toBeTruthy()
 

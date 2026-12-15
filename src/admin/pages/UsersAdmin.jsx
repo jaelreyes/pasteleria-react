@@ -7,13 +7,8 @@ import {
 } from "../../services/usuarioService";
 import { mensajeError } from "../../services/api";
 import regionesComunas from "../../data/regiones-comunas";
-import {
-  normalizarRun,
-  validarRun,
-  validarCorreo,
-  validarTelefono,
-  calcularEdad,
-} from "../../utils/validaciones";
+import { normalizarRun } from "../../utils/validaciones";
+import { erroresAlEditar, validarFormularioUsuario } from "../../utils/formularioUsuario";
 import {
   Table,
   Button,
@@ -71,6 +66,7 @@ export function UsersAdmin() {
   const [usuarioEditando, setUsuarioEditando] = useState(null);
   const [form, setForm] = useState({});
   const [error, setError] = useState("");
+  const [erroresCampos, setErroresCampos] = useState({});
   const [errorModal, setErrorModal] = useState("");
   const [mensaje, setMensaje] = useState("");
   
@@ -92,12 +88,15 @@ export function UsersAdmin() {
     : [];
 
   // Abre el modal de edición con los datos del usuario.
+  const permiteRunVacio = esCuentaDemo(usuarioEditando) && !usuarioEditando?.run?.trim();
+
   function abrirEditar(usuario) {
     setUsuarioEditando(usuario);
+    setErroresCampos({});
     setErrorModal("");
 
     setForm({
-      run: usuario.run || "",
+      run: normalizarRun(usuario.run || ""),
       nombre: usuario.nombre || "",
       apellidos: usuario.apellidos || "",
       correo: correoUsuario(usuario),
@@ -113,12 +112,13 @@ export function UsersAdmin() {
   function actualizarCampo(evento) {
     const { name, value } = evento.target;
 
-    setForm((actual) => ({
-      ...actual,
+    const siguientes = {
+      ...form,
       [name]: value,
       ...(name === "region" ? { comuna: "" } : {}),
-    }));
-
+    };
+    setForm(siguientes);
+    setErroresCampos(previos => erroresAlEditar(previos, siguientes, name, { edicion: true, permiteRunVacio }));
     setErrorModal("");
   }
 
@@ -135,64 +135,9 @@ export function UsersAdmin() {
     const correo = form.correo.trim().toLowerCase();
     const run = form.run.trim() ? normalizarRun(form.run) : "";
 
-    // Validaciones del formulario de edición.
-    if (nombre.length < 2 || nombre.length > 50) {
-      setErrorModal("El nombre debe tener entre 2 y 50 caracteres.");
-      return;
-    }
-
-    if (apellidos.length > 100) {
-      setErrorModal("Los apellidos deben tener como máximo 100 caracteres.");
-      return;
-    }
-
-    if (!validarCorreo(correo)) {
-      setErrorModal("Ingresa un correo válido de los dominios permitidos.");
-      return;
-    }
-
-    if (run && !validarRun(run)) {
-      setErrorModal("Ingresa un RUN válido con su dígito verificador.");
-      return;
-    }
-
-    if (!validarTelefono(form.telefono)) {
-      setErrorModal("Ingresa un teléfono válido de 8 a 15 dígitos.");
-      return;
-    }
-
-    if (form.direccion.trim().length > 300) {
-      setErrorModal("La dirección debe tener como máximo 300 caracteres.");
-      return;
-    }
-
-    if (form.fechaNacimiento) {
-      const fecha = new Date(`${form.fechaNacimiento}T00:00:00`);
-      const edad = calcularEdad(form.fechaNacimiento);
-
-      if (Number.isNaN(fecha.getTime()) || fecha > new Date() || edad > 120) {
-        setErrorModal("Ingresa una fecha de nacimiento válida.");
-        return;
-      }
-    }
-
-    if (form.region && !regionSeleccionada) {
-      setErrorModal("Selecciona una región válida.");
-      return;
-    }
-
-    if (
-      (form.region && !comunas.includes(form.comuna)) ||
-      (!form.region && form.comuna)
-    ) {
-      setErrorModal("Selecciona una comuna de la región elegida.");
-      return;
-    }
-
-    if (!Object.prototype.hasOwnProperty.call(ROLES, form.rol)) {
-      setErrorModal("Selecciona un rol válido.");
-      return;
-    }
+    const errores = validarFormularioUsuario(form, { edicion: true, permiteRunVacio });
+    setErroresCampos(errores);
+    if (Object.keys(errores).length) return;
 
     const correoOriginal = correoUsuario(usuarioEditando);
 
@@ -617,9 +562,9 @@ export function UsersAdmin() {
 
         <Form noValidate onSubmit={guardarCambios}>
           <Modal.Body>
-            {errorModal && (
+            {(errorModal || Object.keys(erroresCampos).length > 0) && (
               <Alert variant="danger" role="alert">
-                {errorModal}
+                {errorModal || Object.values(erroresCampos)[0]}
               </Alert>
             )}
 
@@ -632,22 +577,22 @@ export function UsersAdmin() {
 
             <Row className="g-3">
               <Col md={6}>
-                {campo("nombre", "Nombre *", {
+                {campo("nombre", "Nombre *", { autoComplete: "given-name",
                   maxLength: 50,
                   required: true,
                 })}
               </Col>
 
               <Col md={6}>
-                {campo("apellidos", "Apellidos", { maxLength: 100 })}
+                {campo("apellidos", "Apellidos *", { autoComplete: "family-name", required: true, maxLength: 100 })}
               </Col>
 
               <Col md={6}>
-                {campo("run", "RUN", { placeholder: "19.011.022-2" })}
+                {campo("run", permiteRunVacio ? "RUN (opcional para esta demo)" : "RUN *", { placeholder: "190110222", maxLength: 9, required: !permiteRunVacio })}
               </Col>
 
               <Col md={6}>
-                {campo("correo", "Correo electrónico *", {
+                {campo("correo", "Correo electrónico *", { autoComplete: "email",
                   type: "email",
                   maxLength: 100,
                   required: true,
@@ -656,13 +601,13 @@ export function UsersAdmin() {
               </Col>
 
               <Col md={6}>
-                {campo("fechaNacimiento", "Fecha de nacimiento", {
+                {campo("fechaNacimiento", "Fecha de nacimiento", { autoComplete: "bday",
                   type: "date",
                 })}
               </Col>
 
               <Col md={6}>
-                {campo("telefono", "Teléfono", {
+                {campo("telefono", "Teléfono", { autoComplete: "tel",
                   type: "tel",
                   maxLength: 20,
                 })}
@@ -673,6 +618,7 @@ export function UsersAdmin() {
                   <Form.Label>Región</Form.Label>
                   <Form.Select
                     name="region"
+                    autoComplete="address-level1"
                     value={form.region || ""}
                     onChange={actualizarCampo}
                   >
@@ -691,6 +637,7 @@ export function UsersAdmin() {
                   <Form.Label>Comuna</Form.Label>
                   <Form.Select
                     name="comuna"
+                    autoComplete="address-level2"
                     value={form.comuna || ""}
                     onChange={actualizarCampo}
                     disabled={!form.region}
@@ -706,7 +653,7 @@ export function UsersAdmin() {
               </Col>
 
               <Col xs={12}>
-                {campo("direccion", "Dirección", { maxLength: 300 })}
+                {campo("direccion", "Dirección *", { autoComplete: "street-address", required: true, maxLength: 300 })}
               </Col>
 
               <Col xs={12}>

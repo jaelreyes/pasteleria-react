@@ -12,14 +12,8 @@ import {
 import { crearUsuario as crearUsuarioApi } from "../../services/usuarioService";
 import { mensajeError } from "../../services/api";
 import regionesComunas from "../../data/regiones-comunas";
-import {
-  normalizarRun,
-  validarRun,
-  validarCorreo,
-  validarPassword,
-  validarTelefono,
-  calcularEdad,
-} from "../../utils/validaciones";
+import { normalizarRun } from "../../utils/validaciones";
+import { erroresAlEditar, validarFormularioUsuario } from "../../utils/formularioUsuario";
 
 // Campos vacíos del formulario.
 const datosIniciales = {
@@ -49,23 +43,27 @@ const campos = [
   {
     nombre: "run",
     etiqueta: "RUN *",
-    placeholder: "19.011.022-2",
+    placeholder: "190110222",
+    maxLength: 9,
     required: true,
   },
   {
     nombre: "nombre",
+    autoComplete: "given-name",
     etiqueta: "Nombre *",
     maxLength: 50,
     required: true,
   },
   {
     nombre: "apellidos",
+    autoComplete: "family-name",
     etiqueta: "Apellidos *",
     maxLength: 100,
     required: true,
   },
   {
     nombre: "correo",
+    autoComplete: "email",
     etiqueta: "Correo electrónico *",
     type: "email",
     maxLength: 100,
@@ -73,17 +71,20 @@ const campos = [
   },
   {
     nombre: "fechaNacimiento",
+    autoComplete: "bday",
     etiqueta: "Fecha de nacimiento",
     type: "date",
   },
   {
     nombre: "telefono",
+    autoComplete: "tel",
     etiqueta: "Teléfono",
     type: "tel",
     maxLength: 20,
   },
   {
     nombre: "direccion",
+    autoComplete: "street-address",
     etiqueta: "Dirección *",
     maxLength: 300,
     required: true,
@@ -115,6 +116,7 @@ const campos = [
 export default function UserCreateAdmin() {
   const [datos, setDatos] = useState({ ...datosIniciales });
   const [error, setError] = useState("");
+  const [erroresCampos, setErroresCampos] = useState({});
   const [creado, setCreado] = useState(false);
   const navigate = useNavigate();
 
@@ -130,17 +132,18 @@ export default function UserCreateAdmin() {
   function actualizarCampo(evento) {
     const { name, value } = evento.target;
 
-    setDatos((actuales) => ({
-      ...actuales,
+    const siguientes = {
+      ...datos,
       [name]: value,
       ...(name === "region" ? { comuna: "" } : {}),
-    }));
-
+    };
+    setDatos(siguientes);
+    setErroresCampos(previos => erroresAlEditar(previos, siguientes, name));
     setError("");
   }
 
   // Valida los datos, revisa correo y RUN repetidos y guarda el usuario.
- async function crearUsuario(evento) {
+  async function crearUsuario(evento) {
     evento.preventDefault();
 
     if (creado) return;
@@ -154,80 +157,11 @@ export default function UserCreateAdmin() {
     const direccion = datos.direccion.trim();
     const codigo = datos.codigoPromocional.trim().toUpperCase();
 
-    // Validaciones: se detiene en el primer error y lo muestra.
-    if (!validarRun(run)) {
-      setError("Ingresa un RUN válido con su dígito verificador.");
-      return;
-    }
+    const errores = validarFormularioUsuario(datos);
+    setErroresCampos(errores);
+    if (Object.keys(errores).length) return;
 
-    if (nombre.length < 2 || nombre.length > 50) {
-      setError("El nombre debe tener entre 2 y 50 caracteres.");
-      return;
-    }
-
-    if (!apellidos || apellidos.length > 100) {
-      setError("Los apellidos son obligatorios, máximo 100 caracteres.");
-      return;
-    }
-
-    if (!validarCorreo(correo)) {
-      setError(
-        "Usa un correo @duoc.cl, @profesor.duoc.cl, @duocuc.cl o @gmail.com."
-      );
-      return;
-    }
-
-    if (!validarTelefono(datos.telefono)) {
-      setError("Ingresa un teléfono válido de 8 a 15 dígitos.");
-      return;
-    }
-
-          if (datos.fechaNacimiento) {
-      const fecha = new Date(`${datos.fechaNacimiento}T00:00:00`);
-      const edad = calcularEdad(datos.fechaNacimiento);
-
-      if (
-        Number.isNaN(fecha.getTime()) ||
-        fecha > new Date() ||
-        edad > 120
-      ) {
-        setError("Ingresa una fecha de nacimiento válida.");
-        return;
-      }
-    }
-
-    if (!regionSeleccionada || !comunas.includes(datos.comuna)) {
-      setError("Selecciona una región y una comuna válidas.");
-      return;
-    }
-
-    if (!direccion || direccion.length > 300) {
-      setError("La dirección es obligatoria, máximo 300 caracteres.");
-      return;
-    }
-
-    if (!validarPassword(datos.password)) {
-      setError("La contraseña debe tener entre 4 y 10 caracteres.");
-      return;
-    }
-
-    if (datos.password !== datos.confirmPassword) {
-      setError("Las contraseñas deben coincidir.");
-      return;
-    }
-
-    // El rol debe ser uno de los definidos en ROLES.
-    if (!Object.prototype.hasOwnProperty.call(ROLES, datos.rol)) {
-      setError("Selecciona un rol válido.");
-      return;
-    }
-
-    if (codigo && codigo !== "FELICES50") {
-      setError("El código vigente es FELICES50.");
-      return;
-    }
-
-        try {
+    try {
       // El backend valida correo/RUN repetidos, encripta la contraseña y calcula beneficios.
       await crearUsuarioApi({
         run,
@@ -274,9 +208,9 @@ export default function UserCreateAdmin() {
         </Alert>
       ) : (
         <Card className="shadow-sm border-0 p-4">
-          {error && (
+          {(error || Object.keys(erroresCampos).length > 0) && (
             <Alert variant="danger" role="alert">
-              {error}
+              {error || Object.values(erroresCampos)[0]}
             </Alert>
           )}
 
@@ -312,6 +246,7 @@ export default function UserCreateAdmin() {
 
                   <Form.Select
                     name="region"
+                    autoComplete="address-level1"
                     value={datos.region}
                     onChange={actualizarCampo}
                     required
@@ -333,6 +268,7 @@ export default function UserCreateAdmin() {
 
                   <Form.Select
                     name="comuna"
+                    autoComplete="address-level2"
                     value={datos.comuna}
                     onChange={actualizarCampo}
                     disabled={!datos.region}

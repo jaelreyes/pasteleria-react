@@ -96,13 +96,10 @@ function Contacto() {
       [name]: value,
     }));
 
-    // Actualiza el mensaje mientras se corrige un campo con error.
-    if (errores[name]) {
-      setErrores((actuales) => ({
-        ...actuales,
-        [name]: validarCampo(name, value),
-      }));
-    }
+    setErrores((actuales) => ({
+      ...actuales,
+      [name]: validarCampo(name, value),
+    }));
   }
 
   // Valida el campo cuando el usuario sale de él.

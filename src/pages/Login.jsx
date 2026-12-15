@@ -4,7 +4,15 @@ import { Form, Alert } from "react-bootstrap";
 import { login } from "../services/authService";
 import { mensajeError } from "../services/api";
 import "../styles/Auth.css";
-import { validarCorreo } from "../utils/validaciones";
+import { validarCorreo, validarPassword } from "../utils/validaciones";
+
+function errorCorreo(correo) {
+  return validarCorreo(correo) ? "" : "Ingresa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com de máximo 100 caracteres.";
+}
+
+function errorPassword(password) {
+  return validarPassword(password) ? "" : "La contraseña debe tener entre 4 y 10 caracteres.";
+}
 
 // Inicio de sesión: valida el formulario, busca al usuario y redirige según su rol.
 export default function Login({ onIniciarSesion }) {
@@ -28,15 +36,10 @@ export default function Login({ onIniciarSesion }) {
     // 1) Valida formato de correo y largo de contraseña.
     const nuevosErrores = {};
 
-    if (!validarCorreo(correoNormalizado)) {
-      nuevosErrores.correo =
-        "Ingresa un correo @duoc.cl, @profesor.duoc.cl, @duocuc.cl o @gmail.com.";
-    }
-
-    if (password.length < 4 || password.length > 10) {
-      nuevosErrores.password =
-        "La contraseña debe tener entre 4 y 10 caracteres.";
-    }
+    const correoInvalido = errorCorreo(correo);
+    const passwordInvalido = errorPassword(password);
+    if (correoInvalido) nuevosErrores.correo = correoInvalido;
+    if (passwordInvalido) nuevosErrores.password = passwordInvalido;
 
     setErrores(nuevosErrores);
 
@@ -118,9 +121,10 @@ export default function Login({ onIniciarSesion }) {
                 onChange={(evento) => {
                   setCorreo(evento.target.value);
                   setError("");
+                  const errorCampo = errorCorreo(evento.target.value);
                   setErrores((actuales) => ({
                     ...actuales,
-                    correo: "",
+                    correo: errorCampo,
                   }));
                 }}
                 isInvalid={Boolean(errores.correo)}
@@ -129,7 +133,7 @@ export default function Login({ onIniciarSesion }) {
               />
 
               <small id="login-ayuda-correo" className="login-ayuda">
-                Solo @duoc.cl, @profesor.duoc.cl, @duocuc.cl y @gmail.com (máx.
+                Solo @duoc.cl, @profesor.duoc.cl y @gmail.com (máx.
                 100 caracteres).
               </small>
 
@@ -151,9 +155,10 @@ export default function Login({ onIniciarSesion }) {
                 onChange={(evento) => {
                   setPassword(evento.target.value);
                   setError("");
+                  const errorCampo = errorPassword(evento.target.value);
                   setErrores((actuales) => ({
                     ...actuales,
-                    password: "",
+                    password: errorCampo,
                   }));
                 }}
                 isInvalid={Boolean(errores.password)}

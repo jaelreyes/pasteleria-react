@@ -1,70 +1,160 @@
-
-// Regiones de Chile con sus comunas (selects en cascada del checkout).
+// Comunas de zonas.js del EFT, con los nombres de región usados en las direcciones guardadas.
 const REGIONES_COMUNAS = [
   {
     region: "Arica y Parinacota",
-    comunas: ["Arica", "Camarones", "Putre", "General Lagos"]
+    comunas: [
+      "Arica", "Camarones", "Putre", "General Lagos",
+    ],
   },
   {
     region: "Tarapacá",
-    comunas: ["Iquique", "Alto Hospicio", "Pozo Almonte", "Camiña", "Huara", "Pica"]
+    comunas: [
+      "Iquique", "Alto Hospicio", "Pozo Almonte", "Camiña", "Colchane",
+      "Huara", "Pica",
+    ],
   },
   {
     region: "Antofagasta",
-    comunas: ["Antofagasta", "Mejillones", "Sierra Gorda", "Taltal", "Calama", "Ollagüe", "San Pedro de Atacama"]
+    comunas: [
+      "Antofagasta", "Mejillones", "Sierra Gorda", "Taltal", "Calama",
+      "Ollagüe", "San Pedro de Atacama", "Tocopilla", "María Elena",
+    ],
   },
   {
     region: "Atacama",
-    comunas: ["Copiapó", "Caldera", "Tierra Amarilla", "Chañaral", "Diego de Almagro", "Vallenar", "Alto del Carmen", "Freirina", "Huasco"]
+    comunas: [
+      "Copiapó", "Caldera", "Tierra Amarilla", "Chañaral", "Diego de Almagro",
+      "Vallenar", "Alto del Carmen", "Freirina", "Huasco",
+    ],
   },
   {
     region: "Coquimbo",
-    comunas: ["La Serena", "Coquimbo", "Andacollo", "La Higuera", "Paiguano", "Vicuña", "Illapel", "Canela", "Los Vilos", "Salamanca", "Ovalle", "Combarbalá", "Monte Patria", "Punitaqui", "Río Hurtado"]
+    comunas: [
+      "La Serena", "Coquimbo", "Andacollo", "La Higuera", "Paiguano",
+      "Vicuña", "Illapel", "Canela", "Los Vilos", "Salamanca",
+      "Ovalle", "Combarbalá", "Monte Patria", "Punitaqui", "Río Hurtado",
+    ],
   },
   {
     region: "Valparaíso",
-    comunas: ["Valparaíso", "Viña del Mar", "Concón", "Quilpué", "Villa Alemana", "Casablanca", "Juan Fernández", "Isla de Pascua", "Los Andes", "Calle Larga", "Rinconada", "San Esteban", "La Ligua", "Petorca", "Zapallar", "Papudo", "Quillota", "Calera", "Hijuelas", "La Cruz", "Nogales", "San Antonio", "Cartagena", "El Quisco", "El Tabo", "Santo Domingo", "San Felipe", "Catemu", "Llaillay", "Panquehue", "Putaendo", "Santa María"]
+    comunas: [
+      "Valparaíso", "Casablanca", "Concón", "Juan Fernández", "Puchuncaví",
+      "Quintero", "Viña del Mar", "Isla de Pascua", "Los Andes", "Calle Larga",
+      "Rinconada", "San Esteban", "La Ligua", "Cabildo", "Papudo",
+      "Petorca", "Zapallar", "Quillota", "Calera", "Hijuelas",
+      "La Cruz", "Nogales", "San Antonio", "Algarrobo", "Cartagena",
+      "El Quisco", "El Tabo", "Santo Domingo", "San Felipe", "Catemu",
+      "Llaillay", "Panquehue", "Putaendo", "Santa María", "Quilpué",
+      "Limache", "Olmué", "Villa Alemana",
+    ],
   },
   {
     region: "Metropolitana de Santiago",
-    comunas: ["Santiago", "Cerrillos", "Cerro Navia", "Conchalí", "El Bosque", "Estación Central", "Huechuraba", "Independencia", "La Cisterna", "La Florida", "La Granja", "La Pintana", "La Reina", "Las Condes", "Lo Barnechea", "Lo Espejo", "Lo Prado", "Macul", "Maipú", "Melipilla", "Ñuñoa", "Pedro Aguirre Cerda", "Peñalolén", "Providencia", "Pudahuel", "Quilicura", "Quinta Normal", "Recoleta", "Renca", "San Bernardo", "San Joaquín", "San Miguel", "San Pedro", "San Ramón", "Talagante", "Vitacura"]
+    comunas: [
+      "Cerrillos", "Cerro Navia", "Conchalí", "El Bosque", "Estación Central",
+      "Huechuraba", "Independencia", "La Cisterna", "La Florida", "La Granja",
+      "La Pintana", "La Reina", "Las Condes", "Lo Barnechea", "Lo Espejo",
+      "Lo Prado", "Macul", "Maipú", "Ñuñoa", "Pedro Aguirre Cerda",
+      "Peñalolén", "Providencia", "Pudahuel", "Quilicura", "Quinta Normal",
+      "Recoleta", "Renca", "Santiago", "San Joaquín", "San Miguel",
+      "San Ramón", "Vitacura", "Puente Alto", "Pirque", "San José de Maipo",
+      "Colina", "Lampa", "Tiltil", "San Bernardo", "Buin",
+      "Calera de Tango", "Paine", "Melipilla", "Alhué", "Curacaví",
+      "María Pinto", "San Pedro", "Talagante", "El Monte", "Isla de Maipo",
+      "Padre Hurtado", "Peñaflor",
+    ],
   },
   {
     region: "O'Higgins",
-    comunas: ["Rancagua", "Codegua", "Coínco", "Coltauco", "Graneros", "Las Cabras", "Lo Miranda", "Mostazal", "Olivar", "Quinta de Tilcoco", "Rengo", "Requinoa", "San Vicente de Tagua Tagua", "San Fernando", "Chépica", "Chimbarongo", "Lolol", "Nancagua", "Palmilla", "Peralillo", "Placilla", "Pumanque", "Santa Cruz"]
+    comunas: [
+      "Rancagua", "Codegua", "Coinco", "Coltauco", "Doñihue",
+      "Graneros", "Las Cabras", "Machalí", "Malloa", "San Francisco de Mostazal",
+      "Olivar", "Peumo", "Pichidegua", "Quinta de Tilcoco", "Rengo",
+      "Requínoa", "San Vicente de Tagua Tagua", "Pichilemu", "La Estrella", "Litueche",
+      "Marchihue", "Navidad", "Paredones", "San Fernando", "Chépica",
+      "Chimbarongo", "Lolol", "Nancagua", "Palmilla", "Peralillo",
+      "Placilla", "Pumanque", "Santa Cruz",
+    ],
   },
   {
     region: "Maule",
-    comunas: ["Talca", "Constitución", "Curepto", "Empedrado", "Maule", "Pelarco", "Pencahue", "Río Claro", "San Clemente", "San Rafael", "Cauquenes", "Chanco", "Linares", "Longaví", "Parral", "Retiro", "San Javier", "Villa Alegre", "Yerbas Buenas"]
+    comunas: [
+      "Talca", "Constitución", "Curepto", "Empedrado", "Maule",
+      "Pelarco", "Pencahue", "Río Claro", "San Clemente", "San Rafael",
+      "Cauquenes", "Chanco", "Pelluhue", "Curicó", "Hualañé",
+      "Licantén", "Molina", "Rauco", "Romeral", "Sagrada Familia",
+      "Teno", "Vichuquén", "Linares", "Colbún", "Longaví",
+      "Parral", "Retiro", "San Javier de Loncomilla", "Villa Alegre", "Yerbas Buenas",
+    ],
   },
   {
     region: "Ñuble",
-    comunas: ["Chillán", "Bulnes", "Cobquecura", "Coelemu", "Coihueco", "Chillán Viejo", "El Carmen", "Ninhue", "Pemuco", "Quillón", "Ránquil", "San Carlos", "San Fabián", "San Nicolás", "Cobaderas", "Quirihue", "Rángel"]
+    comunas: [
+      "Cobquecura", "Coelemu", "Ninhue", "Portezuelo", "Quirihue",
+      "Ránquil", "Treguaco", "Bulnes", "Chillán Viejo", "Chillán",
+      "El Carmen", "Pemuco", "Pinto", "Quillón", "San Ignacio",
+      "Yungay", "Coihueco", "Ñiquén", "San Carlos", "San Fabián",
+      "San Nicolás",
+    ],
   },
   {
     region: "Biobío",
-    comunas: ["Concepción", "Coronel", "Chiguayante", "Florida", "Hualpén", "Huachihualenco", "Lota", "Penco", "San Pedro de la Paz", "Santa Juana", "Talcahuano", "Tomé", "Los Ángeles", "Antuco", "Cabrero", "Laja", "Los Ángeles", "Mulchén", "Nacimiento", "Negrete", "Quilaco", "Quilleco", "San Rosendo", "Santa Bárbara", "Tirúa", "Alto Biobío", "Contulmo", "Curanilahue", "Lebu", "Los Álamos", "Cañete", "Tirúa"]
+    comunas: [
+      "Concepción", "Coronel", "Chiguayante", "Florida", "Hualqui",
+      "Lota", "Penco", "San Pedro de la Paz", "Santa Juana", "Talcahuano",
+      "Tomé", "Hualpén", "Lebu", "Arauco", "Cañete",
+      "Contulmo", "Curanilahue", "Los Álamos", "Tirúa", "Los Ángeles",
+      "Antuco", "Cabrero", "Laja", "Mulchén", "Nacimiento",
+      "Negrete", "Quilaco", "Quilleco", "San Rosendo", "Santa Bárbara",
+      "Tucapel", "Yumbel", "Alto Biobío",
+    ],
   },
   {
     region: "Araucanía",
-    comunas: ["Temuco", "Carahue", "Cunco", "Curarrehue", "Freire", "Galvarino", "Gorbea", "Lautaro", "Loncoche", "Melipeuco", "Nueva Imperial", "Padre Las Casas", "Perquenco", "Pitrufquén", "Pucón", "Saavedra", "Teodoro Schmidt", "Toltén", "Villarrica", "Cholchol", "Angol", "Collipulli", "Ercilla", "Lumaco", "Purén", "Renaico", "Los Sauces", "Victoria"]
+    comunas: [
+      "Temuco", "Carahue", "Cunco", "Curarrehue", "Freire",
+      "Galvarino", "Gorbea", "Lautaro", "Loncoche", "Melipeuco",
+      "Nueva Imperial", "Padre las Casas", "Perquenco", "Pitrufquén", "Pucón",
+      "Saavedra", "Teodoro Schmidt", "Toltén", "Vilcún", "Villarrica",
+      "Cholchol", "Angol", "Collipulli", "Curacautín", "Ercilla",
+      "Lonquimay", "Los Sauces", "Lumaco", "Purén", "Renaico",
+      "Traiguén", "Victoria",
+    ],
   },
   {
     region: "Los Ríos",
-    comunas: ["Valdivia", "Corral", "Lanco", "Los Lagos", "Máfil", "Mariquina", "Paillaco", "Panguipulli", "La Unión", "Futrono", "Lago Ranco", "Río Bueno"]
+    comunas: [
+      "Valdivia", "Corral", "Lanco", "Los Lagos", "Máfil",
+      "Mariquina", "Paillaco", "Panguipulli", "La Unión", "Futrono",
+      "Lago Ranco", "Río Bueno",
+    ],
   },
   {
     region: "Los Lagos",
-    comunas: ["Puerto Montt", "Calbuco", "Cochamó", "Fresia", "Frutillar", "Maullín", "Puerto Varas", "Castro", "Chaitén", "Chonchi", "Curaco de Vélez", "Dalcahue", "Futaleufú", "Hualaihué", "Palena", "Puerto Aysén", "Cisnes", "Guaitecas", "Chile Chico", "Coyhaique", "Aysén", "Cochrane", "O'Higgins", "Río Ibáñez", "Tortel"]
+    comunas: [
+      "Puerto Montt", "Calbuco", "Cochamó", "Fresia", "Frutillar",
+      "Los Muermos", "Llanquihue", "Maullín", "Puerto Varas", "Castro",
+      "Ancud", "Chonchi", "Curaco de Vélez", "Dalcahue", "Puqueldón",
+      "Queilén", "Quellón", "Quemchi", "Quinchao", "Osorno",
+      "Puerto Octay", "Purranque", "Puyehue", "Río Negro", "San Juan de la Costa",
+      "San Pablo", "Chaitén", "Futaleufú", "Hualaihué", "Palena",
+    ],
   },
   {
     region: "Aysén",
-    comunas: ["Coyhaique", "Lago Verde", "Aysén", "Cisnes", "Guaitecas", "Chile Chico", "Río Ibáñez", "Cochrane", "O'Higgins", "Tortel"]
+    comunas: [
+      "Coihaique", "Lago Verde", "Aisén", "Cisnes", "Guaitecas",
+      "Cochrane", "O’Higgins", "Tortel", "Chile Chico", "Río Ibáñez",
+    ],
   },
   {
     region: "Magallanes y de la Antártica Chilena",
-    comunas: ["Punta Arenas", "Laguna Blanca", "Porvenir", "Primavera", "Río Verde", "San Gregorio", "Cabo de Hornos", "Antártica", "Porvenir", "Timaukel", "Cabo de Hornos"]
-  }
+    comunas: [
+      "Punta Arenas", "Laguna Blanca", "Río Verde", "San Gregorio", "Cabo de Hornos (Ex Navarino)",
+      "Antártica", "Porvenir", "Primavera", "Timaukel", "Natales",
+      "Torres del Paine",
+    ],
+  },
 ];
 
 export default REGIONES_COMUNAS
