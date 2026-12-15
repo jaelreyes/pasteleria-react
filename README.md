@@ -1,75 +1,49 @@
-# Pastelería 1000 Sabores
+# Pastelería 1000 Sabores · Frontend
 
-Proyecto de Desarrollo Fullstack II de DUOC. Es una tienda de pastelería donde se pueden revisar productos, agregarlos al carrito y realizar compras con pago simulado.
+Tienda en línea con catálogo, carrito y pago simulado. Permite buscar productos, filtrar por categoría, revisar descuentos y consultar pedidos. La sesión y el carrito se conservan al recargar la página.
 
-El frontend se conecta con nuestra API Spring Boot para obtener el catálogo, iniciar sesión y gestionar las compras.
+La interfaz usa React, Vite, React Router, Bootstrap y React Bootstrap. Axios conecta la tienda con la [API de Spring Boot](https://github.com/krhisteel/pasteleria-backend).
 
-## Tecnologías
-
-- React y Vite.
-- React Router.
-- Bootstrap y React Bootstrap.
-- Axios para las peticiones a la API.
-
-## Funcionalidades
-
-- Catálogo con búsqueda, filtros y descuentos.
-- Carrito, checkout e historial de compras.
-- Inicio de sesión con JWT y renovación del token.
-- Sesión y carrito guardados al recargar la página.
-- Administración de productos, categorías y órdenes.
-
-El acceso depende del rol:
+## Roles
 
 | Rol | Acceso |
 | --- | --- |
-| ADMIN | Todas las funciones administrativas disponibles. |
-| VENDEDOR | Consulta de productos y órdenes, sin modificar, exportar ni imprimir boletas. |
-| CLIENTE | Tienda, compras e historial propio, sin acceso al panel administrativo. |
+| ADMIN | Gestiona productos, categorías, usuarios y órdenes. Consulta reportes. |
+| VENDEDOR | Consulta productos, órdenes y detalles de boletas sin modificar datos. |
+| CLIENTE | Realiza compras y consulta sus propios pedidos. |
 
-## Cómo ejecutar
+## Ejecución local
 
-Necesitas Node.js 20.19 o superior dentro de la versión 20, o Node.js 22.12 o superior, y npm.
+Usa npm y una versión compatible de Node.js, por ejemplo la 22.13 o la 24. Inicia primero el [backend](https://github.com/krhisteel/pasteleria-backend).
 
-Primero configura e inicia el [backend](https://github.com/krhisteel/pasteleria-backend).
-
-Luego, desde la carpeta del frontend, ejecuta en PowerShell:
+Abre PowerShell en `pasteleria-react` e instala las dependencias antes de iniciar Vite.
 
 ```powershell
 npm ci
-$env:VITE_API_URL = 'http://localhost:8080/api/v1'
 npm run dev -- --host localhost --port 5173 --strictPort
 ```
 
-Abre http://localhost:5173.
+Abre [la tienda](http://localhost:5173). Por defecto, React usa `http://localhost:8080/api/v1`. Si la API está en otra dirección, define `VITE_API_URL` antes de iniciar Vite.
 
-`VITE_API_URL` debe apuntar a la API que estás utilizando. El backend debe permitir el origen del frontend mediante `APP_CORS_ORIGINS`.
+## Pruebas y cobertura
 
-Si cambias el host o el puerto, ajusta ambas configuraciones. Para CORS, `localhost` y `127.0.0.1` son orígenes distintos.
+Ejecuta `npm test` con Chrome instalado. La última ejecución del EFT registró **302 pruebas aprobadas** con Jasmine y Karma.
 
-Las variables `VITE_*` son visibles en el navegador. No deben contener contraseñas, claves JWT ni credenciales de la base de datos. Las cuentas de demostración se configuran en el backend.
+| Sentencias | Ramas | Funciones | Líneas |
+| --- | --- | --- | --- |
+| 81,93 % | 80,00 % | 80,28 % | 82,97 % |
 
-## Compilar para producción
+La cobertura corresponde a 48 archivos instrumentados en `src/admin`, `src/components`, `src/data`, `src/pages` y `src/utils`. Quedan fuera `src/services`, `App.jsx` y `main.jsx`. El informe se genera en `coverage/html/index.html`.
 
-Define `VITE_API_URL` con la dirección del backend de destino y ejecuta:
+Para revisar el código usa `npm run lint`. Para compilar la aplicación en `dist/`, usa `npm run build`.
 
-```powershell
-npm run build
-```
-
-La compilación queda en la carpeta `dist`.
+[Documentación del EFT](docs/EFT/)
 
 ## Equipo
 
-- Jael Reyes.
-- Aileen Oyaneder.
-- Benjamin Riquelme Pozo.
+Duoc UC · Desarrollo Fullstack II (DSY1104) · Sección 003D
 
-Desarrollo Fullstack II · Sección 003D  
-Docente: VICTOR HUGO GOMEZ ATABALES  
-Evaluación Parcial 3 (EV3)
+Examen Final Transversal (EFT)
 
-## Enlaces
-
-- [Backend](https://github.com/krhisteel/pasteleria-backend).
-- [Documentación EV3](docs/)
+- **Integrantes:** Jael Reyes, Aileen Oyaneder y Benjamin Riquelme Pozo.
+- **Docente:** Víctor Hugo Gómez Atabales.
